@@ -1,0 +1,25 @@
+services:
+  umbraco:
+    image: umbraco/umbraco:13
+    depends_on:
+      - sqlserver
+      - fake-api
+    environment:
+      ConnectionStrings__umbracoDbDSN: "Server=sqlserver;Database=umbraco;User Id=sa;Password=Your_password123;TrustServerCertificate=True"
+      VediSMM__ApiBaseUrl: http://fake-api:8080/api/v1
+    ports:
+      - "18093:8080"
+    volumes:
+      - ./src/VediSMM.Umbraco:/app/plugins/VediSMM.Umbraco:ro
+
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: Your_password123
+
+  fake-api:
+    image: php:8.3-cli
+    command: php -S 0.0.0.0:8080 /app/router.php
+    volumes:
+      - ./tests/fake-api:/app:ro

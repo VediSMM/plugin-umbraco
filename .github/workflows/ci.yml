@@ -1,0 +1,22 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+      - run: php tests/PackageTest.php
+      - run: php tests/StaticAnalysis.php
+      - run: dotnet build src/VediSMM.Umbraco/VediSMM.Umbraco.csproj --configuration Release
+      - run: bash scripts/package.sh --check
+      - run: bash tests/smoke.sh
