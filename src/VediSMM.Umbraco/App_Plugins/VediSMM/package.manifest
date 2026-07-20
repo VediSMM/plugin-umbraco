@@ -1,0 +1,16 @@
+{
+  "packageName": "VediSMM",
+  "version": "1.0.0",
+  "allowPackageTelemetry": true,
+  "dashboards": [
+    {
+      "alias": "vedismm.dashboard",
+      "view": "/App_Plugins/VediSMM/backoffice/vedismm.html",
+      "sections": ["content"],
+      "weight": 50
+    }
+  ],
+  "javascript": [
+    "/App_Plugins/VediSMM/backoffice/vedismm.controller.js"
+  ]
+}
