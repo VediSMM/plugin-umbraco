@@ -1,6 +1,6 @@
 # VediSMM — Umbraco content to social media drafts
 
-VediSMM adds a backoffice dashboard for sending Umbraco content into a social media publishing workflow. The package maps content name, body text, absolute URL and version metadata to VediSMM draft input.
+VediSMM adds a backoffice dashboard for sending Umbraco content into a social media publishing workflow. The package maps content name, body text and absolute URL to VediSMM draft input; the version remains in the idempotency key.
 
 ## Highlights
 

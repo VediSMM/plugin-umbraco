@@ -1,6 +1,6 @@
 # VediSMM — контент Umbraco в черновики соцсетей
 
-VediSMM добавляет backoffice dashboard для отправки материалов Umbraco в публикационный процесс соцсетей. Пакет маппит имя материала, body text, абсолютный URL и version metadata в draft input VediSMM.
+VediSMM добавляет backoffice dashboard для отправки материалов Umbraco в публикационный процесс соцсетей. Пакет маппит имя материала, body text и абсолютный URL в draft input VediSMM; версия остаётся частью идемпотентного ключа.
 
 ## Возможности
 
