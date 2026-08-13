@@ -3,9 +3,29 @@
     <umb-box-header title="VediSMM"></umb-box-header>
     <umb-box-content>
       <p>Send the selected Umbraco content item to VediSMM drafts or publish queues.</p>
+      <div class="control-group">
+        <label class="control-label" for="vedismm-shorten-links">Shorten links</label>
+        <div class="controls">
+          <label class="checkbox">
+            <input id="vedismm-shorten-links" type="checkbox" ng-model="vm.tracking.shortenLinks" ng-change="vm.trackingChanged()" aria-describedby="vedismm-shorten-help">
+            Create a separate short link automatically for each target network
+          </label>
+          <p id="vedismm-shorten-help" class="help-block">Off by default. VediSMM shortens links after the original post data is saved.</p>
+        </div>
+      </div>
+      <div class="control-group">
+        <label class="control-label" for="vedismm-add-source">Add network source</label>
+        <div class="controls">
+          <label class="checkbox">
+            <input id="vedismm-add-source" type="checkbox" ng-model="vm.tracking.addSource" ng-change="vm.trackingChanged()" ng-disabled="!vm.tracking.shortenLinks" aria-describedby="vedismm-source-help">
+            Add automatic per-network attribution
+          </label>
+          <p id="vedismm-source-help" class="help-block">Available only with shortening. If utm_source is absent, VediSMM adds utm_source=&lt;network&gt; and preserves existing utm_term. If utm_source exists, it is preserved and every utm_term is replaced by exactly one utm_term=&lt;network&gt;.</p>
+        </div>
+      </div>
       <umb-button type="button" action="vm.submit('draft')" label="Create draft" button-style="info"></umb-button>
       <umb-button type="button" action="vm.submit('publish')" label="Publish through VediSMM" button-style="success"></umb-button>
-      <p ng-if="vm.message">{{ vm.message }}</p>
+      <p ng-if="vm.message" role="status" aria-live="polite">{{ vm.message }}</p>
     </umb-box-content>
   </umb-box>
 </div>

@@ -17,6 +17,7 @@ jobs:
           php-version: "8.3"
       - run: php tests/PackageTest.php
       - run: php tests/StaticAnalysis.php
-      - run: dotnet build src/VediSMM.Umbraco/VediSMM.Umbraco.csproj --configuration Release
+      - run: node --test tests/BackOfficeControllerTest.mjs
+      - run: dotnet test VediSMM.sln --configuration Release
       - run: bash scripts/package.sh --check
       - run: bash tests/smoke.sh

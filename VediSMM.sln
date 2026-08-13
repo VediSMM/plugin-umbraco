@@ -1,0 +1,36 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{393E6AA8-8675-496C-AF81-F3195A4119EF}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VediSMM.Umbraco", "src\VediSMM.Umbraco\VediSMM.Umbraco.csproj", "{DD5A12A5-1DB4-459E-98AE-BF8A4534C3E0}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{238A8BF5-6695-4F11-9B7D-CAD2F30A7AA2}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VediSMM.Umbraco.Tests", "tests\VediSMM.Umbraco.Tests\VediSMM.Umbraco.Tests.csproj", "{5FFF2AF1-7CBF-4F4F-9F67-00F76EB348BE}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{DD5A12A5-1DB4-459E-98AE-BF8A4534C3E0}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{DD5A12A5-1DB4-459E-98AE-BF8A4534C3E0}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{DD5A12A5-1DB4-459E-98AE-BF8A4534C3E0}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{DD5A12A5-1DB4-459E-98AE-BF8A4534C3E0}.Release|Any CPU.Build.0 = Release|Any CPU
+		{5FFF2AF1-7CBF-4F4F-9F67-00F76EB348BE}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{5FFF2AF1-7CBF-4F4F-9F67-00F76EB348BE}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{5FFF2AF1-7CBF-4F4F-9F67-00F76EB348BE}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{5FFF2AF1-7CBF-4F4F-9F67-00F76EB348BE}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{DD5A12A5-1DB4-459E-98AE-BF8A4534C3E0} = {393E6AA8-8675-496C-AF81-F3195A4119EF}
+		{5FFF2AF1-7CBF-4F4F-9F67-00F76EB348BE} = {238A8BF5-6695-4F11-9B7D-CAD2F30A7AA2}
+	EndGlobalSection
+EndGlobal

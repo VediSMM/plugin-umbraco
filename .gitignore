@@ -8,5 +8,7 @@ build/
 dist/
 coverage/
 .phpunit.cache/
+**/bin/
+**/obj/
 *.zip
 *.log

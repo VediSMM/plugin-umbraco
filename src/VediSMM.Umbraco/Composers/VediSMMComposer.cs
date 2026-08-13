@@ -15,7 +15,7 @@ public sealed class VediSMMComposer : IComposer
         builder.Services.AddHttpClient<VediSMMGateway>((serviceProvider, client) =>
         {
             var settings = serviceProvider.GetRequiredService<SettingsStore>();
-            client.BaseAddress = new Uri(settings.ApiBaseUrl);
+            client.BaseAddress = settings.ApiBaseUri;
         });
     }
 }

@@ -42,6 +42,8 @@ $requiredFiles = [
     'src/VediSMM.Umbraco/App_Plugins/VediSMM/package.manifest',
     'src/VediSMM.Umbraco/App_Plugins/VediSMM/backoffice/vedismm.html',
     'src/VediSMM.Umbraco/App_Plugins/VediSMM/backoffice/vedismm.controller.js',
+    'tests/BackOfficeControllerTest.mjs',
+    'tests/VediSMM.Umbraco.Tests/TrackingSubmissionTests.cs',
 ];
 foreach ($requiredFiles as $file) {
     umbraco_check("{$file} exists", is_file($root . '/' . $file));
@@ -73,13 +75,63 @@ umbraco_check('idempotency key format matches CMS contract',
 
 $controller = is_file($root . '/src/VediSMM.Umbraco/Controllers/VediSMMController.cs') ? (string) file_get_contents($root . '/src/VediSMM.Umbraco/Controllers/VediSMMController.cs') : '';
 umbraco_check('controller requires backoffice auth and antiforgery',
-    str_contains($controller, 'BackOfficeAccess')
-    && str_contains($controller, 'ValidateAntiForgeryToken'));
+    str_contains($controller, 'UmbracoAuthorizedApiController')
+    && str_contains($controller, 'BackOfficeAccess')
+    && str_contains($controller, 'ValidateAngularAntiForgeryToken'));
 
 $settings = is_file($root . '/src/VediSMM.Umbraco/Services/SettingsStore.cs') ? (string) file_get_contents($root . '/src/VediSMM.Umbraco/Services/SettingsStore.cs') : '';
 umbraco_check('settings store keeps token out of package export',
     str_contains($settings, 'SaveApiTokenAsync')
     && str_contains($settings, 'VediSMM:ApiToken')
     && str_contains($settings, 'RedactTokenForExport'));
+
+$model = (string) file_get_contents($root . '/src/VediSMM.Umbraco/Models/DraftInput.cs');
+$submission = (string) file_get_contents($root . '/src/VediSMM.Umbraco/Services/SubmissionService.cs');
+$gateway = (string) file_get_contents($root . '/src/VediSMM.Umbraco/Services/VediSMMGateway.cs');
+$controllerScript = (string) file_get_contents($root . '/src/VediSMM.Umbraco/App_Plugins/VediSMM/backoffice/vedismm.controller.js');
+$dashboard = (string) file_get_contents($root . '/src/VediSMM.Umbraco/App_Plugins/VediSMM/backoffice/vedismm.html');
+
+umbraco_check('draft JSON owns only nested tracking options with false defaults',
+    str_contains($model, 'JsonPropertyName("options")')
+    && str_contains($model, 'JsonPropertyName("tracking")')
+    && str_contains($model, 'JsonPropertyName("shorten_links")')
+    && str_contains($model, 'JsonPropertyName("add_source")')
+    && substr_count($model, '= false') >= 2
+    && !str_contains($model, 'JsonPropertyName("short_url")'));
+
+umbraco_check('production submission carries normalized tracking through mapper to HTTP JSON',
+    str_contains($mapper, 'NormalizeEnabled')
+    && str_contains($mapper, 'ShortenLinks')
+    && str_contains($mapper, 'AddSource')
+    && str_contains($submission, 'request.Selection')
+    && str_contains($gateway, 'JsonContent.Create(draftInput)'));
+
+umbraco_check('backoffice exposes two accessible dependent opt-in controls',
+    str_contains($dashboard, 'id="vedismm-shorten-links"')
+    && str_contains($dashboard, 'id="vedismm-add-source"')
+    && str_contains($dashboard, 'aria-describedby="vedismm-shorten-help"')
+    && str_contains($dashboard, 'aria-describedby="vedismm-source-help"')
+    && str_contains($dashboard, 'ng-disabled="!vm.tracking.shortenLinks"')
+    && str_contains($controllerScript, 'addSource = false'));
+
+umbraco_check('tracking choice is repopulated and sent as strict booleans',
+    str_contains($controllerScript, 'sessionStorage')
+    && str_contains($controllerScript, 'userService.getCurrentUser()')
+    && str_contains($controllerScript, 'String(user.id)')
+    && str_contains($controllerScript, 'removeItem(key)')
+    && str_contains($controllerScript, 'shortenLinks: vm.tracking.shortenLinks === true')
+    && str_contains($controllerScript, 'addSource: vm.tracking.shortenLinks === true && vm.tracking.addSource === true')
+    && str_contains($controllerScript, 'return storageKeyReady.then'));
+
+$englishDocs = (string) file_get_contents($root . '/README.md') . (string) file_get_contents($root . '/docs/en/guide.md');
+$russianDocs = (string) file_get_contents($root . '/README.ru.md') . (string) file_get_contents($root . '/docs/ru/guide.md');
+umbraco_check('English and Russian docs state exact server UTM precedence and client boundary',
+    str_contains($englishDocs, 'adds `utm_source=<network>` and preserves')
+    && str_contains($englishDocs, 'replaces all existing')
+    && str_contains($englishDocs, '`utm_term` values')
+    && str_contains($englishDocs, 'URLs unchanged')
+    && str_contains($russianDocs, 'добавляется `utm_source=<network>`')
+    && str_contains($russianDocs, 'все значения `utm_term` заменяются')
+    && str_contains($russianDocs, 'URL без изменений'));
 
 umbraco_finish();

@@ -15,6 +15,8 @@ public sealed class SettingsStore
 
     public string ApiBaseUrl => configuration["VediSMM:ApiBaseUrl"] ?? "https://vedismm.ru/api/v1";
 
+    public Uri ApiBaseUri => new($"{ApiBaseUrl.TrimEnd('/')}/", UriKind.Absolute);
+
     public string InstallId => configuration["VediSMM:InstallId"] ?? "umbraco";
 
     public Task SaveApiTokenAsync(string token, CancellationToken cancellationToken)

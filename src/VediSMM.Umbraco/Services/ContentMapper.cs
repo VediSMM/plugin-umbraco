@@ -1,17 +1,45 @@
 using System.Net;
+using System.Text.Json;
 using System.Text.RegularExpressions;
 using Umbraco.Cms.Core.Models.PublishedContent;
+using Umbraco.Cms.Core.Routing;
+using Umbraco.Extensions;
 using VediSMM.Umbraco.Models;
 
 namespace VediSMM.Umbraco.Services;
 
 public sealed class ContentMapper
 {
+    private readonly IPublishedUrlProvider? publishedUrlProvider;
+
+    public ContentMapper(IPublishedUrlProvider? publishedUrlProvider = null)
+    {
+        this.publishedUrlProvider = publishedUrlProvider;
+    }
+
     public DraftInput FromPublishedContent(IPublishedContent content, SubmitSelection selection, string? absoluteUrl)
     {
-        var body = content.Value<string>("bodyText") ?? content.Value<string>("body") ?? content.Name;
+        var body = content.GetProperty("bodyText")?.GetValue()?.ToString()
+            ?? content.GetProperty("body")?.GetValue()?.ToString()
+            ?? content.Name;
+        absoluteUrl ??= publishedUrlProvider is null
+            ? null
+            : content.Url(publishedUrlProvider, mode: UrlMode.Absolute);
+        return FromSource(
+            content.Id,
+            content.UpdateDate.Ticks,
+            content.Key.ToString(),
+            content.Name,
+            body,
+            absoluteUrl,
+            selection);
+    }
+
+    public DraftInput FromSource(int sourceId, long sourceVersion, string sourceKey, string title, string body, string? absoluteUrl, SubmitSelection selection)
+    {
+        var shortenLinks = NormalizeEnabled(selection.ShortenLinks);
         return new DraftInput(
-            Title: Normalize(content.Name),
+            Title: Normalize(title),
             Content: Normalize(body),
             Link: absoluteUrl,
             AccountIds: selection.AccountIds.Distinct().Where(id => id > 0).ToArray(),
@@ -21,11 +49,26 @@ public sealed class ContentMapper
             {
                 ["cms"] = "umbraco",
                 ["source_type"] = "content",
-                ["source_id"] = content.Id.ToString(),
-                ["source_key"] = content.Key.ToString(),
-                ["source_version"] = content.VersionId.ToString()
-            }
-        );
+                ["source_id"] = sourceId.ToString(),
+                ["source_key"] = sourceKey,
+                ["source_version"] = sourceVersion.ToString()
+            },
+            ShortenLinks: shortenLinks,
+            AddSource: shortenLinks && NormalizeEnabled(selection.AddSource));
+    }
+
+    public static bool NormalizeEnabled(object? value)
+    {
+        return value switch
+        {
+            true => true,
+            1 => true,
+            "1" => true,
+            JsonElement { ValueKind: JsonValueKind.True } => true,
+            JsonElement { ValueKind: JsonValueKind.Number } element when element.TryGetInt32(out var number) && number == 1 => true,
+            JsonElement { ValueKind: JsonValueKind.String } element when element.GetString() == "1" => true,
+            _ => false,
+        };
     }
 
     private static string Normalize(string? value)

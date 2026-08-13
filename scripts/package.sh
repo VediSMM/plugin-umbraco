@@ -24,8 +24,6 @@ fail() {
   exit 1
 }
 
-command -v zip >/dev/null 2>&1 || fail "zip command is required"
-
 for file in "${required_files[@]}"; do
   [[ -f "$ROOT/$file" ]] || fail "missing $file"
 done
@@ -39,6 +37,7 @@ mkdir -p "$DIST_DIR"
 if command -v dotnet >/dev/null 2>&1; then
   dotnet pack "$PROJECT" --configuration Release --output "$DIST_DIR"
 else
+  command -v zip >/dev/null 2>&1 || fail "zip command is required when dotnet is unavailable"
   printf 'dotnet not found; building source verification artifact instead of .nupkg\n' >&2
   rm -f "$SOURCE_ZIP"
   (

@@ -17,7 +17,7 @@ public sealed class VediSMMGateway
 
     public async Task<(int PostId, int Version, string Status, string? RequestId)> CreateDraftAsync(DraftInput draftInput, string idempotencyKey, CancellationToken cancellationToken)
     {
-        using var request = new HttpRequestMessage(HttpMethod.Post, "/posts")
+        using var request = new HttpRequestMessage(HttpMethod.Post, "posts")
         {
             Content = JsonContent.Create(draftInput)
         };
@@ -30,7 +30,7 @@ public sealed class VediSMMGateway
 
     public async Task<(int JobId, string Status, string? RequestId)> PublishAsync(int postId, int version, string idempotencyKey, CancellationToken cancellationToken)
     {
-        using var request = new HttpRequestMessage(HttpMethod.Post, $"/posts/{postId}/publish")
+        using var request = new HttpRequestMessage(HttpMethod.Post, $"posts/{postId}/publish")
         {
             Content = JsonContent.Create(new { version })
         };

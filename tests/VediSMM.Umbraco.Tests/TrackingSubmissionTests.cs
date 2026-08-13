@@ -1,0 +1,166 @@
+using System.Net;
+using System.Text;
+using System.Text.Json;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.Extensions.Configuration;
+using Umbraco.Cms.Web.BackOffice.Filters;
+using VediSMM.Umbraco.Controllers;
+using VediSMM.Umbraco.Models;
+using VediSMM.Umbraco.Services;
+using Xunit;
+
+namespace VediSMM.Umbraco.Tests;
+
+public sealed class TrackingSubmissionTests
+{
+    private static readonly JsonSerializerOptions WebJson = new(JsonSerializerDefaults.Web);
+
+    [Fact]
+    public void ExistingConstructorSerializesNestedDisabledTrackingWithoutTopLevelDrift()
+    {
+        var draft = new DraftInput("Title", "Body", "https://example.com/path?x=1#fragment", [3], [4], [5], new Dictionary<string, string?> { ["cms"] = "umbraco" });
+
+        using var json = JsonDocument.Parse(JsonSerializer.Serialize(draft, WebJson));
+        var root = json.RootElement;
+
+        Assert.Equal(["title", "content", "link", "accountIds", "groupIds", "mediaIds", "metadata", "options"], root.EnumerateObject().Select(property => property.Name));
+        Assert.False(root.TryGetProperty("shortenLinks", out _));
+        Assert.False(root.TryGetProperty("addSource", out _));
+        Assert.Equal("https://example.com/path?x=1#fragment", root.GetProperty("link").GetString());
+        Assert.False(root.GetProperty("options").GetProperty("tracking").GetProperty("shorten_links").GetBoolean());
+        Assert.False(root.GetProperty("options").GetProperty("tracking").GetProperty("add_source").GetBoolean());
+
+        var constructor = typeof(DraftInput).GetConstructor([
+            typeof(string),
+            typeof(string),
+            typeof(string),
+            typeof(IReadOnlyList<int>),
+            typeof(IReadOnlyList<int>),
+            typeof(IReadOnlyList<int>),
+            typeof(IReadOnlyDictionary<string, string?>),
+        ]);
+        Assert.NotNull(constructor);
+        draft.Deconstruct(out var title, out var content, out var link, out var accountIds, out var groupIds, out var mediaIds, out var metadata);
+        Assert.Equal(("Title", "Body", "https://example.com/path?x=1#fragment", 3, 4, 5, "umbraco"),
+            (title, content, link, accountIds.Single(), groupIds.Single(), mediaIds.Single(), metadata["cms"]));
+
+        var selection = new SubmitSelection([3], [4], [5]);
+        selection.Deconstruct(out var selectedAccounts, out var selectedGroups, out var selectedMedia);
+        Assert.Equal((3, 4, 5), (selectedAccounts.Single(), selectedGroups.Single(), selectedMedia.Single()));
+    }
+
+    [Theory]
+    [InlineData(true, true)]
+    [InlineData(1, true)]
+    [InlineData("1", true)]
+    [InlineData(false, false)]
+    [InlineData(0, false)]
+    [InlineData("0", false)]
+    [InlineData("true", false)]
+    [InlineData("on", false)]
+    [InlineData(null, false)]
+    public void ServerNormalizerAcceptsOnlyExplicitCmsEnabledValues(object? raw, bool expected)
+    {
+        Assert.Equal(expected, ContentMapper.NormalizeEnabled(raw));
+    }
+
+    [Fact]
+    public void MapperClampsSourceAndLeavesTheOriginalUrlUnchanged()
+    {
+        var mapper = new ContentMapper();
+        var selection = new SubmitSelection([3], [4], [5], false, true);
+
+        var draft = mapper.FromSource(42, 7, "source-key", "Title", "Body", "https://example.com/path?utm_source=kept#fragment", selection);
+
+        Assert.False(draft.Options.Tracking.ShortenLinks);
+        Assert.False(draft.Options.Tracking.AddSource);
+        Assert.Equal("https://example.com/path?utm_source=kept#fragment", draft.Link);
+    }
+
+    [Fact]
+    public async Task ControllerSubmissionReachesMapperAndConfiguredAuthenticatedHttpRequest()
+    {
+        var handler = new RecordingHandler();
+        var settings = new SettingsStore(new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            ["VediSMM:ApiToken"] = "configured-test-token",
+            ["VediSMM:ApiBaseUrl"] = "https://configured.example/api/v1",
+            ["VediSMM:InstallId"] = "install-7",
+        }).Build());
+        var gateway = new VediSMMGateway(new HttpClient(handler) { BaseAddress = settings.ApiBaseUri }, settings);
+        var mapper = new ContentMapper();
+        var service = new SubmissionService(
+            mapper,
+            gateway,
+            settings,
+            request => new SubmissionDraft(
+                mapper.FromSource(request.ContentId, 7, "source-key", "Title", "Body", "https://example.com/original?x=1#frag", request.Selection),
+                request.ContentId,
+                7));
+        var controller = new VediSMMController(service);
+        var request = new SubmitContentRequest(42, "draft", new SubmitSelection([3], [4], [5], "1", true));
+
+        var response = await controller.Submit(request, CancellationToken.None);
+
+        var ok = Assert.IsType<OkObjectResult>(response.Result);
+        Assert.Equal(301, Assert.IsType<SubmitResult>(ok.Value).PostId);
+        Assert.Equal(new Uri("https://configured.example/api/v1/posts"), handler.RequestUri);
+        Assert.Equal("Bearer", handler.AuthorizationScheme);
+        Assert.Equal("configured-test-token", handler.AuthorizationParameter);
+        Assert.StartsWith("cms:install-7:umbracoContent:42:7:draft", handler.IdempotencyKey, StringComparison.Ordinal);
+        using var body = JsonDocument.Parse(handler.Body!);
+        Assert.True(body.RootElement.GetProperty("options").GetProperty("tracking").GetProperty("shorten_links").GetBoolean());
+        Assert.True(body.RootElement.GetProperty("options").GetProperty("tracking").GetProperty("add_source").GetBoolean());
+        Assert.Equal("https://example.com/original?x=1#frag", body.RootElement.GetProperty("link").GetString());
+
+        var authorize = typeof(VediSMMController).GetCustomAttributes(typeof(AuthorizeAttribute), inherit: true).Cast<AuthorizeAttribute>();
+        Assert.Contains(authorize, attribute => attribute.Policy == "BackOfficeAccess");
+        var submit = typeof(VediSMMController).GetMethod(nameof(VediSMMController.Submit))!;
+        Assert.Single(submit.GetCustomAttributes(typeof(ValidateAngularAntiForgeryTokenAttribute), inherit: true));
+        Assert.Equal("submit", Assert.Single(submit.GetCustomAttributes(typeof(HttpPostAttribute), inherit: true).Cast<HttpPostAttribute>()).Template);
+    }
+
+    [Fact]
+    public async Task ConfiguredBasePathAlsoReachesTheExistingPublishEndpoint()
+    {
+        var handler = new RecordingHandler();
+        var settings = new SettingsStore(new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            ["VediSMM:ApiToken"] = "configured-test-token",
+            ["VediSMM:ApiBaseUrl"] = "https://configured.example/api/v1/",
+        }).Build());
+        var gateway = new VediSMMGateway(new HttpClient(handler) { BaseAddress = settings.ApiBaseUri }, settings);
+
+        await gateway.PublishAsync(301, 4, "publish-key", CancellationToken.None);
+
+        Assert.Equal(new Uri("https://configured.example/api/v1/posts/301/publish"), handler.RequestUri);
+        using var body = JsonDocument.Parse(handler.Body!);
+        Assert.Equal(4, body.RootElement.GetProperty("version").GetInt32());
+    }
+
+    private sealed class RecordingHandler : HttpMessageHandler
+    {
+        public Uri? RequestUri { get; private set; }
+        public string? AuthorizationScheme { get; private set; }
+        public string? AuthorizationParameter { get; private set; }
+        public string? IdempotencyKey { get; private set; }
+        public string? Body { get; private set; }
+
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            RequestUri = request.RequestUri;
+            AuthorizationScheme = request.Headers.Authorization?.Scheme;
+            AuthorizationParameter = request.Headers.Authorization?.Parameter;
+            IdempotencyKey = request.Headers.GetValues("Idempotency-Key").Single();
+            Body = await request.Content!.ReadAsStringAsync(cancellationToken);
+            var responseBody = request.RequestUri?.AbsolutePath.EndsWith("/publish", StringComparison.Ordinal) == true
+                ? "{\"data\":{\"id\":401,\"version\":4,\"status\":\"queued\"}}"
+                : "{\"data\":{\"id\":301,\"version\":1,\"status\":\"draft\"}}";
+            return new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StringContent(responseBody, Encoding.UTF8, "application/json"),
+            };
+        }
+    }
+}

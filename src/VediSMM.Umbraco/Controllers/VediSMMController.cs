@@ -1,7 +1,8 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Umbraco.Cms.Web.Common.Authorization;
-using Umbraco.Cms.Web.Common.Controllers;
+using Umbraco.Cms.Web.BackOffice.Controllers;
+using Umbraco.Cms.Web.BackOffice.Filters;
 using VediSMM.Umbraco.Models;
 using VediSMM.Umbraco.Services;
 
@@ -19,7 +20,7 @@ public sealed class VediSMMController : UmbracoAuthorizedApiController
     }
 
     [HttpPost("submit")]
-    [ValidateAntiForgeryToken]
+    [ValidateAngularAntiForgeryToken]
     public async Task<ActionResult<SubmitResult>> Submit([FromBody] SubmitContentRequest request, CancellationToken cancellationToken)
     {
         var result = await submissionService.SubmitContentAsync(request, cancellationToken);
