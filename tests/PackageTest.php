@@ -55,6 +55,9 @@ umbraco_check('project declares NuGet package metadata',
     && str_contains($project, '<TargetFramework>net8.0</TargetFramework>')
     && str_contains($project, 'Umbraco.Cms.Web.BackOffice')
     && str_contains($project, '<PackageTags>umbraco;vedismm;smm;social-media</PackageTags>'));
+umbraco_check('project maps portable deterministic debug paths',
+    str_contains($project, '<ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>')
+    && str_contains($project, '<PublishRepositoryUrl>true</PublishRepositoryUrl>'));
 
 $manifest = is_file($root . '/src/VediSMM.Umbraco/App_Plugins/VediSMM/package.manifest') ? (string) file_get_contents($root . '/src/VediSMM.Umbraco/App_Plugins/VediSMM/package.manifest') : '';
 umbraco_check('package manifest registers dashboard and language assets',
