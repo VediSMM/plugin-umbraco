@@ -24,10 +24,13 @@ public sealed class TrackingSubmissionTests
         using var json = JsonDocument.Parse(JsonSerializer.Serialize(draft, WebJson));
         var root = json.RootElement;
 
-        Assert.Equal(["title", "content", "link", "accountIds", "groupIds", "mediaIds", "metadata", "options"], root.EnumerateObject().Select(property => property.Name));
+        Assert.Equal(["title", "content", "link", "account_ids", "group_ids", "media_ids", "options"], root.EnumerateObject().Select(property => property.Name));
         Assert.False(root.TryGetProperty("shortenLinks", out _));
         Assert.False(root.TryGetProperty("addSource", out _));
         Assert.Equal("https://example.com/path?x=1#fragment", root.GetProperty("link").GetString());
+        Assert.Equal([3], root.GetProperty("account_ids").EnumerateArray().Select(value => value.GetInt32()));
+        Assert.Equal([4], root.GetProperty("group_ids").EnumerateArray().Select(value => value.GetInt32()));
+        Assert.Equal([5], root.GetProperty("media_ids").EnumerateArray().Select(value => value.GetInt32()));
         Assert.False(root.GetProperty("options").GetProperty("tracking").GetProperty("shorten_links").GetBoolean());
         Assert.False(root.GetProperty("options").GetProperty("tracking").GetProperty("add_source").GetBoolean());
 

@@ -6,10 +6,10 @@ public sealed record DraftInput(
     string Title,
     string Content,
     string? Link,
-    IReadOnlyList<int> AccountIds,
-    IReadOnlyList<int> GroupIds,
-    IReadOnlyList<int> MediaIds,
-    IReadOnlyDictionary<string, string?> Metadata,
+    [property: JsonPropertyName("account_ids")] IReadOnlyList<int> AccountIds,
+    [property: JsonPropertyName("group_ids")] IReadOnlyList<int> GroupIds,
+    [property: JsonPropertyName("media_ids")] IReadOnlyList<int> MediaIds,
+    [property: JsonIgnore] IReadOnlyDictionary<string, string?> Metadata,
     [property: JsonIgnore] bool ShortenLinks = false,
     [property: JsonIgnore] bool AddSource = false
 )
