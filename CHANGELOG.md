@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0-dev
+## 1.1.0 - 2026-08-15
 
 - Add opt-in link shortening and dependent per-network attribution controls.
 - Send strict nested `options.tracking` booleans without client-side URL rewriting or generated-link state.
