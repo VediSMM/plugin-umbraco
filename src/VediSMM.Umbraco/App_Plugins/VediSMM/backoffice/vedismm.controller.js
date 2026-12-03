@@ -8,6 +8,7 @@
     let trackingDirty = false;
 
     vm.message = '';
+    vm.actionUrl = null;
     vm.tracking = { shortenLinks: false, addSource: false };
 
     const storageKeyReady = userService.getCurrentUser().then(function (user) {
@@ -35,6 +36,7 @@
 
     vm.submit = function (action) {
       vm.trackingChanged();
+      vm.actionUrl = null;
       return storageKeyReady.then(function (keyUsed) {
         return $http.post('/umbraco/backoffice/vedismm/vedismm/submit', {
           contentId: content.id,
@@ -50,6 +52,20 @@
           removeTracking(keyUsed);
           vm.message = 'VediSMM request queued: ' + (response.data.requestId || response.data.status);
           return response;
+        }, function (error) {
+          const code = error.data && error.data.code;
+          if (code === 'inactive_account') {
+            vm.message = 'Check the connected social account and reconnect it if requested.';
+            vm.actionUrl = 'https://vedismm.ru/app/accounts';
+          } else if (code === 'invalid_token') {
+            vm.message = 'VediSMM rejected the API token. Update it in the integration settings.';
+          } else if (code === 'insufficient_scope') {
+            vm.message = 'Check the API token permissions in VediSMM.';
+          } else if (code === 'provider_unavailable') {
+            vm.message = 'The social network is temporarily unavailable. Try again later.';
+          } else {
+            vm.message = 'VediSMM could not send the content. Check the integration settings and try again.';
+          }
         });
       });
     };

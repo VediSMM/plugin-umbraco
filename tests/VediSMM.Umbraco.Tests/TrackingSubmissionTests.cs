@@ -142,6 +142,30 @@ public sealed class TrackingSubmissionTests
         Assert.Equal(4, body.RootElement.GetProperty("version").GetInt32());
     }
 
+    [Fact]
+    public async Task InvalidAccountProblemPreservesTheActionCodeAndHidesUpstreamDetails()
+    {
+        var settings = new SettingsStore(new ConfigurationBuilder().Build());
+        var gateway = new VediSMMGateway(new HttpClient(new ReconnectHandler()) { BaseAddress = settings.ApiBaseUri }, settings);
+
+        var error = await Assert.ThrowsAsync<VediSMMApiException>(() =>
+            gateway.PublishAsync(301, 2, "test-publish", CancellationToken.None));
+
+        Assert.Equal("inactive_account", error.ProblemCode);
+        Assert.DoesNotContain("private account detail", error.Message);
+    }
+
+    private sealed class ReconnectHandler : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.UnprocessableEntity)
+            {
+                Content = new StringContent("""{"code":"inactive_account","detail":"private account detail"}""", Encoding.UTF8, "application/problem+json")
+            });
+        }
+    }
+
     private sealed class RecordingHandler : HttpMessageHandler
     {
         public Uri? RequestUri { get; private set; }

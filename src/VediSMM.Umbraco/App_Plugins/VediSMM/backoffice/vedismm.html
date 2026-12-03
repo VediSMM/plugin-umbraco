@@ -3,6 +3,7 @@
     <umb-box-header title="VediSMM"></umb-box-header>
     <umb-box-content>
       <p>Send the selected Umbraco content item to VediSMM drafts or publish queues.</p>
+      <p><a href="https://vedismm.ru/app/calendar">VediSMM Calendar</a> · <a href="https://vedismm.ru/app/calendar/import">Import CSV</a></p>
       <div class="control-group">
         <label class="control-label" for="vedismm-shorten-links">Shorten links</label>
         <div class="controls">
@@ -25,7 +26,7 @@
       </div>
       <umb-button type="button" action="vm.submit('draft')" label="Create draft" button-style="info"></umb-button>
       <umb-button type="button" action="vm.submit('publish')" label="Publish through VediSMM" button-style="success"></umb-button>
-      <p ng-if="vm.message" role="status" aria-live="polite">{{ vm.message }}</p>
+      <p ng-if="vm.message" role="status" aria-live="polite">{{ vm.message }} <a ng-if="vm.actionUrl" ng-href="{{ vm.actionUrl }}">Open connected accounts</a></p>
     </umb-box-content>
   </umb-box>
 </div>

@@ -1,5 +1,6 @@
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
+using System.Text.Json;
 using VediSMM.Umbraco.Models;
 
 namespace VediSMM.Umbraco.Services;
@@ -23,7 +24,7 @@ public sealed class VediSMMGateway
         };
         ApplyHeaders(request, idempotencyKey);
         using var response = await httpClient.SendAsync(request, cancellationToken);
-        response.EnsureSuccessStatusCode();
+        await RequireSuccessAsync(response, cancellationToken);
         var body = await response.Content.ReadFromJsonAsync<VediSMMPostResponse>(cancellationToken: cancellationToken);
         return (body?.Data?.Id ?? 0, body?.Data?.Version ?? 1, body?.Data?.Status ?? "draft", RequestId(response));
     }
@@ -36,10 +37,41 @@ public sealed class VediSMMGateway
         };
         ApplyHeaders(request, idempotencyKey);
         using var response = await httpClient.SendAsync(request, cancellationToken);
-        response.EnsureSuccessStatusCode();
+        await RequireSuccessAsync(response, cancellationToken);
         var body = await response.Content.ReadFromJsonAsync<VediSMMPostResponse>(cancellationToken: cancellationToken);
         return (body?.Data?.Id ?? 0, body?.Data?.Status ?? "queued", RequestId(response));
     }
+
+    private static async Task RequireSuccessAsync(HttpResponseMessage response, CancellationToken cancellationToken)
+    {
+        if (response.IsSuccessStatusCode)
+        {
+            return;
+        }
+
+        VediSMMProblem? problem = null;
+        try
+        {
+            problem = await response.Content.ReadFromJsonAsync<VediSMMProblem>(cancellationToken: cancellationToken);
+        }
+        catch (JsonException)
+        {
+            // Keep HTTP status and a safe generic message for a non-JSON error response.
+        }
+
+        var status = (int)response.StatusCode;
+        var code = (problem?.Code, status) switch
+        {
+            ("inactive_account", _) => "inactive_account",
+            ("provider_unavailable", _) => "provider_unavailable",
+            (_, 401) => "invalid_token",
+            (_, 403) => "insufficient_scope",
+            _ => "vedismm_http_error",
+        };
+        throw new VediSMMApiException(status, code);
+    }
+
+    private sealed record VediSMMProblem(string? Code);
 
     private void ApplyHeaders(HttpRequestMessage request, string idempotencyKey)
     {

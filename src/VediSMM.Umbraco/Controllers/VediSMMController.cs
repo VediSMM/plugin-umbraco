@@ -23,7 +23,14 @@ public sealed class VediSMMController : UmbracoAuthorizedApiController
     [ValidateAngularAntiForgeryToken]
     public async Task<ActionResult<SubmitResult>> Submit([FromBody] SubmitContentRequest request, CancellationToken cancellationToken)
     {
-        var result = await submissionService.SubmitContentAsync(request, cancellationToken);
-        return Ok(result);
+        try
+        {
+            var result = await submissionService.SubmitContentAsync(request, cancellationToken);
+            return Ok(result);
+        }
+        catch (VediSMMApiException error)
+        {
+            return StatusCode(error.ProblemCode == "inactive_account" ? 422 : 502, new { code = error.ProblemCode });
+        }
     }
 }

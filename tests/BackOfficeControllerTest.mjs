@@ -5,7 +5,7 @@ import vm from 'node:vm';
 
 const source = fs.readFileSync(new URL('../src/VediSMM.Umbraco/App_Plugins/VediSMM/backoffice/vedismm.controller.js', import.meta.url), 'utf8');
 
-function createController({ saved = null, currentUserPromise = Promise.resolve({ id: 9 }), throwOnRemove = false } = {}) {
+function createController({ saved = null, currentUserPromise = Promise.resolve({ id: 9 }), throwOnRemove = false, responseError = null } = {}) {
   let factory;
   const requests = [];
   const values = new Map(saved === null ? [] : [['vedismm.tracking.9.42', saved]]);
@@ -37,6 +37,7 @@ function createController({ saved = null, currentUserPromise = Promise.resolve({
   const $http = {
     post(url, body) {
       requests.push({ url, body });
+      if (responseError !== null) return Promise.reject(responseError);
       return Promise.resolve({ data: { requestId: 'request-1', status: 'draft' } });
     }
   };
@@ -128,4 +129,16 @@ test('late user loading preserves edits and submission waits to clean the resolv
   resolveSecondUser({ id: 9 });
   await submitPromise;
   assert.equal(submitted.values.has('vedismm.tracking.9.42'), false);
+});
+
+test('displays a reconnect action and keeps the options available for retry', async () => {
+  const { controller, values } = createController({
+    saved: '{"shortenLinks":true,"addSource":true}',
+    responseError: { data: { code: 'inactive_account' } },
+  });
+  await Promise.resolve();
+  await controller.submit('draft');
+  assert.match(controller.message, /reconnect/);
+  assert.equal(controller.actionUrl, 'https://vedismm.ru/app/accounts');
+  assert.equal(values.get('vedismm.tracking.9.42'), '{"shortenLinks":true,"addSource":true}');
 });
