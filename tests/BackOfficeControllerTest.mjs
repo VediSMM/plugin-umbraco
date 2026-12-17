@@ -165,3 +165,15 @@ test('accepts the Umbraco 13 JSON response and shows the edit link', async () =>
   assert.equal(controller.actionUrl, 'https://vedismm.ru/app/posts/301/edit');
   assert.equal(controller.message, 'Draft created. Nothing was published.');
 });
+
+test('VK message button is explicit and saves only a draft until photos are added', async () => {
+  const { controller, requests } = createController();
+  await Promise.resolve();
+  controller.tracking.vkMessageButton = true;
+  controller.accountId = 17;
+  controller.confirmed = true;
+  await controller.submit('publish');
+  assert.equal(requests.length, 0);
+  await controller.submit('draft');
+  assert.equal(requests[0].body.selection.vkMessageButton, true);
+});

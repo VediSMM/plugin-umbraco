@@ -6,6 +6,11 @@
       <fieldset ng-disabled="vm.busy">
         <label for="vedismm-content">{{vm.t.content}}</label>
         <input type="number" min="1" step="1" required id="vedismm-content" ng-model="vm.contentId" ng-change="vm.selectContent()">
+        <label class="checkbox">
+          <input id="vedismm-vk-button" type="checkbox" ng-model="vm.tracking.vkMessageButton" ng-change="vm.trackingChanged(); vm.confirmed = false" aria-describedby="vedismm-vk-help">
+          {{vm.t.vkButton}}
+        </label>
+        <p id="vedismm-vk-help" class="help-block">{{vm.t.vkHelp}}</p>
         <details>
           <summary>{{vm.t.tracking}}</summary>
           <label class="checkbox">
@@ -20,7 +25,7 @@
           <p id="vedismm-source-help" class="help-block">{{vm.t.sourceHelp}}</p>
         </details>
         <p><umb-button type="button" action="vm.submit('draft')" label="{{vm.t.draft}}" button-style="info" disabled="vm.busy || !vm.contentId"></umb-button></p>
-        <details>
+        <details ng-if="!vm.tracking.vkMessageButton">
           <summary>{{vm.t.publish}}</summary>
           <p>{{vm.t.publishHelp}}</p>
           <label for="vedismm-account">{{vm.t.account}}</label>
