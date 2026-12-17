@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.0 - 2026-12-17
+
+- Add an optional VK community message button to new drafts.
+
 ## [1.3.0] - 2026-12-17
 
 - Install the dashboard into App_Plugins through MSBuild. Support Umbraco 13 JSON binding, English and Russian controls, direct draft links and explicit confirmation for a single social account.

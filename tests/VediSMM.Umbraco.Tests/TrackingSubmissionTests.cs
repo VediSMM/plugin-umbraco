@@ -19,11 +19,14 @@ public sealed class TrackingSubmissionTests
     [Fact]
     public void UmbracoBackOfficeCanReadDashboardSelection()
     {
-        const string json = """{"contentId":42,"action":"draft","selection":{"accountIds":[],"groupIds":[],"mediaIds":[],"shortenLinks":true}}""";
+        const string json = """{"contentId":42,"action":"draft","selection":{"accountIds":[],"groupIds":[],"mediaIds":[],"shortenLinks":true,"vkMessageButton":true}}""";
         var request = Newtonsoft.Json.JsonConvert.DeserializeObject<SubmitContentRequest>(json);
         Assert.NotNull(request);
         Assert.True(ContentMapper.NormalizeEnabled(request.Selection.ShortenLinks));
         Assert.Empty(request.Selection.AccountIds);
+        var draft = new ContentMapper().FromSource(42, 7, "key", "Title", "Body", null, request.Selection);
+        using var payload = JsonDocument.Parse(JsonSerializer.Serialize(draft, WebJson));
+        Assert.True(payload.RootElement.GetProperty("vk_message_button").GetBoolean());
     }
 
     [Fact]

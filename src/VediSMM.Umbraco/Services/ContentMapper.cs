@@ -54,7 +54,8 @@ public sealed class ContentMapper
                 ["source_version"] = sourceVersion.ToString()
             },
             ShortenLinks: shortenLinks,
-            AddSource: shortenLinks && NormalizeEnabled(selection.AddSource));
+            AddSource: shortenLinks && NormalizeEnabled(selection.AddSource),
+            VkMessageButton: NormalizeEnabled(selection.VkMessageButton));
     }
 
     public static bool NormalizeEnabled(object? value)

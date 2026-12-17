@@ -8,6 +8,7 @@
     let trackingDirty = false;
 
     const en = {
+      vkButton: 'VK “Message community” button', vkHelp: 'Choose a VK ID community with messages enabled and add 1–10 photos to the draft in VediSMM.',
       name: 'VediSMM', intro: 'Use a published Umbraco page to create a social post.',
       content: 'Umbraco page ID', tracking: 'Links and UTM tags', shorten: 'Shorten links',
       shortenHelp: 'Create a separate short link for each network.', source: 'Add network source',
@@ -26,6 +27,7 @@
       failed: 'Request not confirmed. Check VediSMM before retrying.'
     };
     const ru = {
+      vkButton: 'Кнопка ВК «Написать сообществу»', vkHelp: 'В черновике ВедиSMM выберите сообщество, подключённое через VK ID, включите сообщения в ВК и добавьте от 1 до 10 фото.',
       name: 'ВедиSMM', intro: 'Создайте пост для соцсетей из опубликованной страницы Umbraco.',
       content: 'ID страницы Umbraco', tracking: 'Ссылки и UTM-метки', shorten: 'Сокращать ссылки',
       shortenHelp: 'Для каждой площадки будет создана своя короткая ссылка.', source: 'Добавлять источник площадки',
@@ -91,6 +93,7 @@
         return;
       }
       const publish = action === 'publish';
+      if (publish && vm.tracking.vkMessageButton) return;
       if (publish && (!vm.confirmed || !Number.isSafeInteger(vm.accountId) || vm.accountId <= 0)) return;
       const targets = publish ? [vm.accountId] : [];
       vm.confirmed = false;
@@ -107,6 +110,7 @@
             accountIds: targets,
             groupIds: [],
             mediaIds: [],
+            ...(vm.tracking.vkMessageButton === true ? { vkMessageButton: true } : {}),
             shortenLinks: vm.tracking.shortenLinks === true,
             addSource: vm.tracking.shortenLinks === true && vm.tracking.addSource === true
           }
@@ -141,6 +145,7 @@
         const saved = angular.fromJson($window.sessionStorage.getItem(key) || '{}');
         const shortenLinks = saved.shortenLinks === true;
         return {
+          ...(saved.vkMessageButton === true ? { vkMessageButton: true } : {}),
           shortenLinks: shortenLinks,
           addSource: shortenLinks && saved.addSource === true
         };
@@ -153,6 +158,7 @@
       try {
         if (key !== null) {
           $window.sessionStorage.setItem(key, angular.toJson({
+            ...(vm.tracking.vkMessageButton === true ? { vkMessageButton: true } : {}),
             shortenLinks: vm.tracking.shortenLinks === true,
             addSource: vm.tracking.shortenLinks === true && vm.tracking.addSource === true
           }));

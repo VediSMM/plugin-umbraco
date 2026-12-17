@@ -11,7 +11,8 @@ public sealed record DraftInput(
     [property: JsonPropertyName("media_ids")] IReadOnlyList<int> MediaIds,
     [property: JsonIgnore] IReadOnlyDictionary<string, string?> Metadata,
     [property: JsonIgnore] bool ShortenLinks = false,
-    [property: JsonIgnore] bool AddSource = false
+    [property: JsonIgnore] bool AddSource = false,
+    [property: JsonPropertyName("vk_message_button"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool VkMessageButton = false
 )
 {
     public DraftInput(
@@ -64,7 +65,8 @@ public sealed record SubmitSelection(
     IReadOnlyList<int> GroupIds,
     IReadOnlyList<int> MediaIds,
     object? ShortenLinks = null,
-    object? AddSource = null
+    object? AddSource = null,
+    object? VkMessageButton = null
 )
 {
     public SubmitSelection(

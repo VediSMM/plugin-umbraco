@@ -1,10 +1,10 @@
-# VediSMM for Umbraco 1.3.0
+# VediSMM for Umbraco 1.4.0
 
 Create drafts from published Umbraco pages using a title, text and link. A separate action queues publication. Requires Umbraco 13 from 13.16.6, .NET 8 and a VediSMM account. This dashboard uses the Umbraco 13 AngularJS backoffice.
 
 ## Setup
 
-1. Add the directory containing `VediSMM.Umbraco.1.3.0.nupkg` as a local NuGet source. Run `dotnet add package VediSMM.Umbraco --version 1.3.0` in the web project.
+1. Add the directory containing `VediSMM.Umbraco.1.4.0.nupkg` as a local NuGet source. Run `dotnet add package VediSMM.Umbraco --version 1.4.0` in the web project.
 2. Store an [API token](https://vedismm.ru/app/api) with `posts:write` under `VediSMM:ApiToken` in a secret provider. Only enable `posts:publish` if all backoffice users are trusted to publish. Set `VediSMM:InstallId` to a unique site identifier. The default API endpoint is `https://vedismm.ru/api/v1`.
 3. Rebuild and restart. In Content → VediSMM enter a published page ID. Select **Create draft in VediSMM**, then open the draft.
 4. To publish, expand **Publish through VediSMM**, enter one connected account ID, confirm and select **Queue publication**. Saving content never sends it.
@@ -22,3 +22,7 @@ Use the [VediSMM calendar](https://vedismm.ru/app/calendar) to review which sche
 If VediSMM reports an inactive social account, open [Connected accounts](https://vedismm.ru/app/accounts), confirm the affected destination, and reconnect it if requested. Then recheck the calendar or recover only copies that VediSMM confirmed were skipped. An invalid integration API token or missing API scope is corrected in the CMS configuration, while a temporary social-network outage should be checked again later. The integration does not retry already delivered posts.
 
 For a custom batch integration, use the [REST API reference](https://vedismm.ru/docs/api) to preview the calendar import and confirm the validated plan separately.
+
+## VK “Message community” button
+
+Opt in when creating a draft. Choose a VK ID community with messages enabled and add 1–10 photos to the draft in VediSMM. The button opens the chat of the publishing community. The top-level `vk_message_button` flag is off by default and independent of link tracking. Check the VK preview before publishing.
