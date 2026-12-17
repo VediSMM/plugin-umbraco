@@ -33,15 +33,25 @@ public sealed class SubmissionService
 
     public async Task<SubmitResult> SubmitContentAsync(SubmitContentRequest request, CancellationToken cancellationToken)
     {
+        if (string.IsNullOrWhiteSpace(settingsStore.ApiToken))
+        {
+            throw new VediSMMApiException(401, "invalid_token");
+        }
         var submission = resolveDraft(request);
-        var draftKey = Idempotency.ForAction(settingsStore.InstallId, submission.ContentId, submission.SourceVersion, "draft");
+        var digest = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(
+            System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(submission.Draft)))[..16];
+        var draftKey = Idempotency.ForAction(settingsStore.InstallId, submission.ContentId, submission.SourceVersion, "draft") + ":" + digest;
         var draftResponse = await gateway.CreateDraftAsync(submission.Draft, draftKey, cancellationToken);
 
         if (request.Action.Equals("publish", StringComparison.OrdinalIgnoreCase))
         {
-            var publishKey = Idempotency.ForAction(settingsStore.InstallId, submission.ContentId, submission.SourceVersion, "publish");
-            var publishResponse = await gateway.PublishAsync(draftResponse.PostId, draftResponse.Version, publishKey, cancellationToken);
-            return new SubmitResult(draftResponse.PostId, publishResponse.JobId, publishResponse.Status, publishResponse.RequestId ?? draftResponse.RequestId);
+            var publishKey = Idempotency.ForAction(settingsStore.InstallId, submission.ContentId, submission.SourceVersion, "publish") + ":" + digest;
+            var publishResponse = await gateway.PublishJobAsync(draftResponse.PostId, draftResponse.Version, publishKey, cancellationToken);
+            return new SubmitResult(draftResponse.PostId, int.TryParse(publishResponse.JobId, out var id) ? id : null,
+                publishResponse.Status, publishResponse.RequestId ?? draftResponse.RequestId)
+            {
+                PublicJobId = publishResponse.JobId
+            };
         }
 
         return new SubmitResult(draftResponse.PostId, null, draftResponse.Status, draftResponse.RequestId);

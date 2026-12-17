@@ -58,6 +58,7 @@ public sealed record TrackingOptions(
     [property: JsonPropertyName("add_source")] bool AddSource = false
 );
 
+[method: JsonConstructor, Newtonsoft.Json.JsonConstructor]
 public sealed record SubmitSelection(
     IReadOnlyList<int> AccountIds,
     IReadOnlyList<int> GroupIds,
@@ -96,4 +97,7 @@ public sealed record SubmitResult(
     int? JobId,
     string Status,
     string? RequestId
-);
+)
+{
+    public string? PublicJobId { get; init; }
+}

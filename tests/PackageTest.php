@@ -31,6 +31,9 @@ function umbraco_finish(): never
 
 $root = dirname(__DIR__);
 $requiredFiles = [
+    'src/VediSMM.Umbraco/buildTransitive/VediSMM.Umbraco.targets',
+    'src/VediSMM.Umbraco/App_Plugins/VediSMM/Lang/ru.xml',
+    'src/VediSMM.Umbraco/App_Plugins/VediSMM/Lang/en.xml',
     'src/VediSMM.Umbraco/VediSMM.Umbraco.csproj',
     'src/VediSMM.Umbraco/Composers/VediSMMComposer.cs',
     'src/VediSMM.Umbraco/Controllers/VediSMMController.cs',

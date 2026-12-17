@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<language alias="ru" culture="ru" localName="Русский" intName="Русский" lcid="25">
+  <area alias="dashboardTabs">
+    <key alias="vedismm.dashboard">ВедиSMM</key>
+  </area>
+</language>

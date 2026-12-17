@@ -5,7 +5,7 @@ import vm from 'node:vm';
 
 const source = fs.readFileSync(new URL('../src/VediSMM.Umbraco/App_Plugins/VediSMM/backoffice/vedismm.controller.js', import.meta.url), 'utf8');
 
-function createController({ saved = null, currentUserPromise = Promise.resolve({ id: 9 }), throwOnRemove = false, responseError = null } = {}) {
+function createController({ saved = null, currentUserPromise = Promise.resolve({ id: 9 }), throwOnRemove = false, responseError = null, nativeResponse = null } = {}) {
   let factory;
   const requests = [];
   const values = new Map(saved === null ? [] : [['vedismm.tracking.9.42', saved]]);
@@ -38,7 +38,7 @@ function createController({ saved = null, currentUserPromise = Promise.resolve({
     post(url, body) {
       requests.push({ url, body });
       if (responseError !== null) return Promise.reject(responseError);
-      return Promise.resolve({ data: { requestId: 'request-1', status: 'draft' } });
+      return Promise.resolve({ data: nativeResponse || { postId: 123, requestId: 'request-1', status: 'draft' } });
     }
   };
   factory.call(controller, $http, { sessionStorage: storage }, { current: { id: 42 } }, {
@@ -100,7 +100,7 @@ test('blocked session removal cannot turn a successful submission into failure',
 
   await controller.submit('draft');
 
-  assert.equal(controller.message, 'VediSMM request queued: request-1');
+  assert.equal(controller.message, 'Draft created. Nothing was published.');
 });
 
 test('late user loading preserves edits and submission waits to clean the resolved key', async () => {
@@ -141,4 +141,27 @@ test('displays a reconnect action and keeps the options available for retry', as
   assert.match(controller.message, /reconnect/);
   assert.equal(controller.actionUrl, 'https://vedismm.ru/app/accounts');
   assert.equal(values.get('vedismm.tracking.9.42'), '{"shortenLinks":true,"addSource":true}');
+});
+
+test('Russian panel opens a draft and never publishes without a selected, confirmed account', async () => {
+  const { controller, requests } = createController({currentUserPromise: Promise.resolve({id: 9, locale: 'ru-RU'})});
+  await Promise.resolve();
+  await controller.submit('publish');
+  assert.equal(requests.length, 0);
+  await controller.submit('draft');
+  assert.match(controller.message, /Черновик создан/);
+  assert.equal(controller.actionUrl, 'https://vedismm.ru/app/posts/123/edit');
+  controller.accountId = 15;
+  controller.confirmed = true;
+  await controller.submit('publish');
+  assert.equal(requests[1].body.selection.accountIds[0], 15);
+  assert.equal(controller.confirmed, false);
+  assert.match(controller.message, /очередь/);
+});
+
+test('accepts the Umbraco 13 JSON response and shows the edit link', async () => {
+  const { controller } = createController({ nativeResponse: { PostId: 301, Status: 'draft' } });
+  await controller.submit('draft');
+  assert.equal(controller.actionUrl, 'https://vedismm.ru/app/posts/301/edit');
+  assert.equal(controller.message, 'Draft created. Nothing was published.');
 });

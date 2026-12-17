@@ -17,6 +17,16 @@ public sealed class TrackingSubmissionTests
     private static readonly JsonSerializerOptions WebJson = new(JsonSerializerDefaults.Web);
 
     [Fact]
+    public void UmbracoBackOfficeCanReadDashboardSelection()
+    {
+        const string json = """{"contentId":42,"action":"draft","selection":{"accountIds":[],"groupIds":[],"mediaIds":[],"shortenLinks":true}}""";
+        var request = Newtonsoft.Json.JsonConvert.DeserializeObject<SubmitContentRequest>(json);
+        Assert.NotNull(request);
+        Assert.True(ContentMapper.NormalizeEnabled(request.Selection.ShortenLinks));
+        Assert.Empty(request.Selection.AccountIds);
+    }
+
+    [Fact]
     public void ExistingConstructorSerializesNestedDisabledTrackingWithoutTopLevelDrift()
     {
         var draft = new DraftInput("Title", "Body", "https://example.com/path?x=1#fragment", [3], [4], [5], new Dictionary<string, string?> { ["cms"] = "umbraco" });
@@ -125,6 +135,15 @@ public sealed class TrackingSubmissionTests
     }
 
     [Fact]
+    public void DashboardPayloadBindsToTheSubmissionModel()
+    {
+        var input = JsonSerializer.Deserialize<SubmitContentRequest>(
+            """{"contentId":42,"action":"draft","selection":{"accountIds":[],"groupIds":[],"mediaIds":[],"shortenLinks":true,"addSource":false}}""", WebJson);
+        Assert.Equal(42, input!.ContentId);
+        Assert.True(ContentMapper.NormalizeEnabled(input.Selection.ShortenLinks));
+    }
+
+    [Fact]
     public async Task ConfiguredBasePathAlsoReachesTheExistingPublishEndpoint()
     {
         var handler = new RecordingHandler();
@@ -135,7 +154,8 @@ public sealed class TrackingSubmissionTests
         }).Build());
         var gateway = new VediSMMGateway(new HttpClient(handler) { BaseAddress = settings.ApiBaseUri }, settings);
 
-        await gateway.PublishAsync(301, 4, "publish-key", CancellationToken.None);
+        var job = await gateway.PublishJobAsync(301, 4, "publish-key", CancellationToken.None);
+        Assert.Equal("job_test", job.JobId);
 
         Assert.Equal(new Uri("https://configured.example/api/v1/posts/301/publish"), handler.RequestUri);
         using var body = JsonDocument.Parse(handler.Body!);
@@ -182,7 +202,7 @@ public sealed class TrackingSubmissionTests
             IdempotencyKey = request.Headers.GetValues("Idempotency-Key").Single();
             Body = await request.Content!.ReadAsStringAsync(cancellationToken);
             var responseBody = request.RequestUri?.AbsolutePath.EndsWith("/publish", StringComparison.Ordinal) == true
-                ? "{\"data\":{\"id\":401,\"version\":4,\"status\":\"queued\"}}"
+                ? "{\"data\":{\"id\":\"job_test\",\"version\":4,\"status\":\"queued\"}}"
                 : "{\"data\":{\"id\":301,\"version\":1,\"status\":\"draft\"}}";
             return new HttpResponseMessage(HttpStatusCode.OK)
             {

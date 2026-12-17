@@ -23,10 +23,21 @@ public sealed class VediSMMController : UmbracoAuthorizedApiController
     [ValidateAngularAntiForgeryToken]
     public async Task<ActionResult<SubmitResult>> Submit([FromBody] SubmitContentRequest request, CancellationToken cancellationToken)
     {
+        if (request?.Selection is not { AccountIds: not null, GroupIds: not null, MediaIds: not null }
+            || request.ContentId <= 0 || request.Action is not ("publish" or "draft")
+            || (request.Action == "publish" && !request.Selection.AccountIds.Any(id => id > 0) && !request.Selection.GroupIds.Any(id => id > 0)))
+        {
+            return BadRequest(new { code = "invalid_request" });
+        }
+
         try
         {
             var result = await submissionService.SubmitContentAsync(request, cancellationToken);
             return Ok(result);
+        }
+        catch (InvalidOperationException error) when (error.Message == "vedismm_content_not_found")
+        {
+            return NotFound(new { code = "content_missing" });
         }
         catch (VediSMMApiException error)
         {

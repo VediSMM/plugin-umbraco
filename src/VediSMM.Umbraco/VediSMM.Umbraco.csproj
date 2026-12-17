@@ -4,7 +4,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <PackageId>VediSMM.Umbraco</PackageId>
-    <Version>1.2.0</Version>
+    <Version>1.3.0</Version>
     <Authors>VediSMM</Authors>
     <Company>VediSMM</Company>
     <Description>Send Umbraco content to VediSMM drafts and publish queues.</Description>
@@ -18,11 +18,12 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Umbraco.Cms.Web.BackOffice" Version="[13.0.0,15.0.0)" />
-    <PackageReference Include="Umbraco.Cms.Core" Version="[13.0.0,15.0.0)" />
+    <PackageReference Include="Umbraco.Cms.Web.BackOffice" Version="[13.16.6,14.0.0)" />
+    <PackageReference Include="Umbraco.Cms.Core" Version="[13.16.6,14.0.0)" />
   </ItemGroup>
 
   <ItemGroup>
+    <None Update="buildTransitive/VediSMM.Umbraco.targets" Pack="true" PackagePath="buildTransitive/VediSMM.Umbraco.targets" />
     <Content Include="App_Plugins\VediSMM\**\*.*" Pack="true" PackagePath="contentFiles\any\any\App_Plugins\VediSMM" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

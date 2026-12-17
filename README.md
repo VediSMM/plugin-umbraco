@@ -1,49 +1,17 @@
-# VediSMM for Umbraco
+# VediSMM for Umbraco 1.3.0
 
-VediSMM for Umbraco connects Umbraco editorial content to the VediSMM API at `https://vedismm.ru/api/v1`.
-The plugin will normalize CMS content into the shared `DraftInput` contract, create VediSMM drafts, and let an editor explicitly schedule or publish them.
+Create drafts from published Umbraco pages using a title, text and link. A separate action queues publication. Requires Umbraco 13 from 13.16.6, .NET 8 and a VediSMM account. This dashboard uses the Umbraco 13 AngularJS backoffice.
 
-Status: `1.1.0`.
+[Setup guide](docs/en/guide.md) · [Русский](README.ru.md)
 
-## Planned Scope
+1. Add the directory containing `VediSMM.Umbraco.1.3.0.nupkg` as a local NuGet source. Run `dotnet add package VediSMM.Umbraco --version 1.3.0` in the web project.
+2. Store an [API token](https://vedismm.ru/app/api) with `posts:write` under `VediSMM:ApiToken` in a secret provider. Only enable `posts:publish` if all backoffice users are trusted to publish. Set `VediSMM:InstallId` to a unique site identifier. The default API endpoint is `https://vedismm.ru/api/v1`.
+3. Rebuild and restart. In Content → VediSMM enter a published page ID. Select **Create draft in VediSMM**, then open the draft.
+4. To publish, expand **Publish through VediSMM**, enter one connected account ID, confirm and select **Queue publication**. Saving content never sends it.
 
-- Store the VediSMM API token only in server-side Umbraco configuration.
-- Map a Umbraco content entity to `title`, `content`, `link`, `account_ids`, `group_ids`, and `media_ids`.
-- Create drafts with a stable CMS-scoped idempotency key.
-- Offer explicit draft, schedule, and publish actions. No automatic publish on content save.
-- Offer native, dependent link-shortening and network-source controls, both off by default.
-- Redact credentials and API tokens from logs, UI, test output, and screenshots.
+Extension directory — [Umbraco Marketplace](https://marketplace.umbraco.com/).
 
-Tracking choices are sent only as `options.tracking.shorten_links` and
-`options.tracking.add_source`. Source attribution is available only while link
-shortening is enabled; disabling shortening forces source attribution off in
-both the backoffice and server mapper. The plugin sends original content and
-URLs unchanged and stores no generated-link state.
-
-The backoffice restores an unfinished choice only for the current Umbraco user
-and content item, then clears it after a successful submission. Only the two
-booleans are stored in the browser session; URLs, query strings, tokens, and
-generated links are never stored there.
-
-When source attribution is enabled, VediSMM uses each target network key. If a
-non-empty `utm_source` is absent, it adds `utm_source=<network>` and preserves
-any existing `utm_term`. If `utm_source` exists, it is preserved and all
-existing `utm_term` values are replaced (or one is added) with exactly one
-`utm_term=<network>`. Other query parameters, encoded values, their order, and
-the fragment remain unchanged.
-
-## Local Development
-
-This repository is intentionally independent from the main VediSMM application repository.
-Use the shared CMS plugin contract fixtures from `docs/cms-plugin-contract.json` in the main repository until a packaged test fixture is released here.
-
-## Distribution
-
-The free public listing target is Umbraco Marketplace: https://marketplace.umbraco.com/
-Russian documentation is available in [README.ru.md](README.ru.md).
-
-Support: GitHub Issues.
-Security reports: use this repository's GitHub Security policy, not public issues.
+Build `bash scripts/package.sh` · Check `bash tests/smoke.sh`.
 
 ## Calendar readiness and CSV import
 

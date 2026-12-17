@@ -1,32 +1,36 @@
 <div ng-controller="VediSMM.BackOfficeController as vm" class="umb-dashboard">
   <umb-box>
-    <umb-box-header title="VediSMM"></umb-box-header>
+    <umb-box-header title="{{vm.t.name}}"></umb-box-header>
     <umb-box-content>
-      <p>Send the selected Umbraco content item to VediSMM drafts or publish queues.</p>
-      <p><a href="https://vedismm.ru/app/calendar">VediSMM Calendar</a> · <a href="https://vedismm.ru/app/calendar/import">Import CSV</a></p>
-      <div class="control-group">
-        <label class="control-label" for="vedismm-shorten-links">Shorten links</label>
-        <div class="controls">
+      <p><img width="24" height="24" alt="" src="/App_Plugins/VediSMM/backoffice/vedi.png"> {{vm.t.intro}}</p>
+      <fieldset ng-disabled="vm.busy">
+        <label for="vedismm-content">{{vm.t.content}}</label>
+        <input type="number" min="1" step="1" required id="vedismm-content" ng-model="vm.contentId" ng-change="vm.selectContent()">
+        <details>
+          <summary>{{vm.t.tracking}}</summary>
           <label class="checkbox">
             <input id="vedismm-shorten-links" type="checkbox" ng-model="vm.tracking.shortenLinks" ng-change="vm.trackingChanged()" aria-describedby="vedismm-shorten-help">
-            Create a separate short link automatically for each target network
+            {{vm.t.shorten}}
           </label>
-          <p id="vedismm-shorten-help" class="help-block">Off by default. VediSMM shortens links after the original post data is saved.</p>
-        </div>
-      </div>
-      <div class="control-group">
-        <label class="control-label" for="vedismm-add-source">Add network source</label>
-        <div class="controls">
+          <p id="vedismm-shorten-help" class="help-block">{{vm.t.shortenHelp}}</p>
           <label class="checkbox">
             <input id="vedismm-add-source" type="checkbox" ng-model="vm.tracking.addSource" ng-change="vm.trackingChanged()" ng-disabled="!vm.tracking.shortenLinks" aria-describedby="vedismm-source-help">
-            Add automatic per-network attribution
+            {{vm.t.source}}
           </label>
-          <p id="vedismm-source-help" class="help-block">Available only with shortening. If utm_source is absent, VediSMM adds utm_source=&lt;network&gt; and preserves existing utm_term. If utm_source exists, it is preserved and every utm_term is replaced by exactly one utm_term=&lt;network&gt;.</p>
-        </div>
-      </div>
-      <umb-button type="button" action="vm.submit('draft')" label="Create draft" button-style="info"></umb-button>
-      <umb-button type="button" action="vm.submit('publish')" label="Publish through VediSMM" button-style="success"></umb-button>
-      <p ng-if="vm.message" role="status" aria-live="polite">{{ vm.message }} <a ng-if="vm.actionUrl" ng-href="{{ vm.actionUrl }}">Open connected accounts</a></p>
+          <p id="vedismm-source-help" class="help-block">{{vm.t.sourceHelp}}</p>
+        </details>
+        <p><umb-button type="button" action="vm.submit('draft')" label="{{vm.t.draft}}" button-style="info" disabled="vm.busy || !vm.contentId"></umb-button></p>
+        <details>
+          <summary>{{vm.t.publish}}</summary>
+          <p>{{vm.t.publishHelp}}</p>
+          <label for="vedismm-account">{{vm.t.account}}</label>
+          <input type="number" min="1" step="1" id="vedismm-account" ng-model="vm.accountId" ng-change="vm.confirmed = false">
+          <label class="checkbox"><input type="checkbox" ng-model="vm.confirmed" ng-disabled="!vm.accountId || !vm.contentId"> {{vm.t.confirm}}</label>
+          <umb-button type="button" action="vm.submit('publish')" label="{{vm.t.queue}}" button-style="success" disabled="vm.busy || !vm.confirmed"></umb-button>
+        </details>
+      </fieldset>
+      <p role="status" aria-live="polite">{{vm.message}} <a ng-if="vm.actionUrl" ng-href="{{vm.actionUrl}}" target="_blank" rel="noopener noreferrer">{{vm.actionLabel}}</a></p>
+      <p><a href="https://vedismm.ru/app/accounts">{{vm.t.accounts}}</a> · <a href="https://vedismm.ru/app/calendar">{{vm.t.calendar}}</a> · <a href="https://vedismm.ru/app/calendar/import">{{vm.t.csv}}</a></p>
     </umb-box-content>
   </umb-box>
 </div>

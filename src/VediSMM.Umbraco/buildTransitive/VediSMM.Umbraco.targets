@@ -1,0 +1,12 @@
+<Project>
+  <!-- Umbraco discovers manifests under the consuming project's App_Plugins folder. -->
+  <Target Name="CopyVediSMMDashboard" BeforeTargets="PrepareForBuild;IncludeAppPluginsContent"
+          Condition="'$(UsingMicrosoftNETSdkWeb)' == 'true'">
+    <ItemGroup>
+      <_VediSMMAssets Include="$(MSBuildThisFileDirectory)..\contentFiles\any\any\App_Plugins\VediSMM\**\*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_VediSMMAssets)"
+          DestinationFiles="@(_VediSMMAssets->'$(MSBuildProjectDirectory)\App_Plugins\VediSMM\%(RecursiveDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true" />
+  </Target>
+</Project>

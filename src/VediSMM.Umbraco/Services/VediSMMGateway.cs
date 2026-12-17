@@ -26,10 +26,21 @@ public sealed class VediSMMGateway
         using var response = await httpClient.SendAsync(request, cancellationToken);
         await RequireSuccessAsync(response, cancellationToken);
         var body = await response.Content.ReadFromJsonAsync<VediSMMPostResponse>(cancellationToken: cancellationToken);
-        return (body?.Data?.Id ?? 0, body?.Data?.Version ?? 1, body?.Data?.Status ?? "draft", RequestId(response));
+        if (body?.Data is not { Id: > 0, Status: "draft" } data)
+        {
+            throw new VediSMMApiException(502, "invalid_response");
+        }
+        return (data.Id, data.Version, data.Status, RequestId(response));
     }
 
+    // Preserve the numeric SDK entry point for consumers of the original plugin.
     public async Task<(int JobId, string Status, string? RequestId)> PublishAsync(int postId, int version, string idempotencyKey, CancellationToken cancellationToken)
+    {
+        var job = await PublishJobAsync(postId, version, idempotencyKey, cancellationToken);
+        return (int.TryParse(job.JobId, out var id) ? id : 0, job.Status, job.RequestId);
+    }
+
+    public async Task<(string JobId, string Status, string? RequestId)> PublishJobAsync(int postId, int version, string idempotencyKey, CancellationToken cancellationToken)
     {
         using var request = new HttpRequestMessage(HttpMethod.Post, $"posts/{postId}/publish")
         {
@@ -38,8 +49,13 @@ public sealed class VediSMMGateway
         ApplyHeaders(request, idempotencyKey);
         using var response = await httpClient.SendAsync(request, cancellationToken);
         await RequireSuccessAsync(response, cancellationToken);
-        var body = await response.Content.ReadFromJsonAsync<VediSMMPostResponse>(cancellationToken: cancellationToken);
-        return (body?.Data?.Id ?? 0, body?.Data?.Status ?? "queued", RequestId(response));
+        var job = await response.Content.ReadFromJsonAsync<VediSMMJobResponse>(cancellationToken: cancellationToken);
+        if (job?.Data is not { } data || data.Id.ValueKind is not (JsonValueKind.String or JsonValueKind.Number)
+            || string.IsNullOrWhiteSpace(data.Id.ToString()))
+        {
+            throw new VediSMMApiException(502, "invalid_response");
+        }
+        return (data.Id.ToString(), data.Status, RequestId(response));
     }
 
     private static async Task RequireSuccessAsync(HttpResponseMessage response, CancellationToken cancellationToken)
@@ -70,6 +86,9 @@ public sealed class VediSMMGateway
         };
         throw new VediSMMApiException(status, code);
     }
+
+    private sealed record VediSMMJobResponse(VediSMMJobData? Data);
+    private sealed record VediSMMJobData(JsonElement Id, string Status);
 
     private sealed record VediSMMProblem(string? Code);
 

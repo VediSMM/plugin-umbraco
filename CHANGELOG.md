@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.3.0] - 2026-12-17
+
+- Install the dashboard into App_Plugins through MSBuild. Support Umbraco 13 JSON binding, English and Russian controls, direct draft links and explicit confirmation for a single social account.
+
 ## [1.2.0] - 2026-12-03
 
 - Link to the VediSMM calendar, CSV import and connected accounts in the CMS documentation.
