@@ -1,10 +1,10 @@
-# VediSMM for Umbraco 1.4.0
+# VediSMM for Umbraco 1.4.1
 
 Create drafts from published Umbraco pages using a title, text and link. A separate action queues publication. Requires Umbraco 13 from 13.16.6, .NET 8 and a VediSMM account. This dashboard uses the Umbraco 13 AngularJS backoffice.
 
 [Setup guide](docs/en/guide.md) · [Русский](README.ru.md)
 
-1. Add the directory containing `VediSMM.Umbraco.1.4.0.nupkg` as a local NuGet source. Run `dotnet add package VediSMM.Umbraco --version 1.4.0` in the web project.
+1. Add the directory containing `VediSMM.Umbraco.1.4.1.nupkg` as a local NuGet source. Run `dotnet add package VediSMM.Umbraco --version 1.4.1` in the web project.
 2. Store an [API token](https://vedismm.ru/app/api) with `posts:write` under `VediSMM:ApiToken` in a secret provider. Only enable `posts:publish` if all backoffice users are trusted to publish. Set `VediSMM:InstallId` to a unique site identifier. The default API endpoint is `https://vedismm.ru/api/v1`.
 3. Rebuild and restart. In Content → VediSMM enter a published page ID. Select **Create draft in VediSMM**, then open the draft.
 4. To publish, expand **Publish through VediSMM**, enter one connected account ID, confirm and select **Queue publication**. Saving content never sends it.
@@ -24,3 +24,7 @@ For a custom batch integration, use the [REST API reference](https://vedismm.ru/
 ## VK “Message community” button
 
 Opt in when creating a draft. Choose a VK ID community with messages enabled and add 1–10 photos to the draft in VediSMM. The button opens the chat of the publishing community. The top-level `vk_message_button` flag is off by default and independent of link tracking. Check the VK preview before publishing.
+
+## Request limits
+
+Authenticated requests send `plugin-umbraco` in `X-VediSMM-Client`. API, MCP, SDK and plugin requests share a per-user quota. On HTTP 429, wait for the number of seconds in `Retry-After`. Check usage in the [dashboard](https://vedismm.ru/app/api).
