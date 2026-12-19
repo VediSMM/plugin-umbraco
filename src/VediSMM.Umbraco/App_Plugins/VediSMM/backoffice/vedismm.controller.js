@@ -21,6 +21,7 @@
       queued: 'Publication queued.', pending: 'Sending…',
       inactive_account: 'Check the connected social account and reconnect it if requested.',
       invalid_token: 'Ask an administrator to update the VediSMM API token.',
+      rate_limit_exceeded: 'VediSMM request limit reached. Check https://vedismm.ru/app/api.',
       insufficient_scope: 'Check the API token permissions in VediSMM.',
       content_missing: 'Enter the ID of a published Umbraco page.',
       provider_unavailable: 'The social network is temporarily unavailable. Try again later.',
@@ -40,6 +41,7 @@
       queued: 'Публикация поставлена в очередь.', pending: 'Отправляем…',
       inactive_account: 'Проверьте подключение аккаунта и при необходимости подключите его заново.',
       invalid_token: 'Попросите администратора обновить API-токен ВедиSMM.',
+      rate_limit_exceeded: 'Превышен лимит запросов. Проверьте расход на https://vedismm.ru/app/api.',
       insufficient_scope: 'Проверьте права API-токена в ВедиSMM.',
       content_missing: 'Введите ID опубликованной страницы Umbraco.',
       provider_unavailable: 'Соцсеть временно недоступна. Попробуйте позже.',
@@ -127,7 +129,7 @@
           return response;
         }, function (error) {
           const code = error.data && error.data.code;
-          const known = ['inactive_account', 'invalid_token', 'insufficient_scope', 'provider_unavailable', 'content_missing'];
+          const known = ['rate_limit_exceeded', 'inactive_account', 'invalid_token', 'insufficient_scope', 'provider_unavailable', 'content_missing'];
           vm.message = known.includes(code) ? vm.t[code] : vm.t.failed;
           if (code === 'inactive_account') {
             vm.actionLabel = vm.t.accounts;

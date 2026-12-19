@@ -81,6 +81,7 @@ public sealed class VediSMMGateway
             ("inactive_account", _) => "inactive_account",
             ("provider_unavailable", _) => "provider_unavailable",
             (_, 401) => "invalid_token",
+            (_, 429) => "rate_limit_exceeded",
             (_, 403) => "insufficient_scope",
             _ => "vedismm_http_error",
         };
@@ -96,6 +97,7 @@ public sealed class VediSMMGateway
     {
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", settingsStore.ApiToken);
         request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+        request.Headers.Add("X-VediSMM-Client", "plugin-umbraco");
         request.Headers.Add("Idempotency-Key", idempotencyKey);
     }
 

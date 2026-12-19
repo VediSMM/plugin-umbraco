@@ -202,6 +202,7 @@ public sealed class TrackingSubmissionTests
             RequestUri = request.RequestUri;
             AuthorizationScheme = request.Headers.Authorization?.Scheme;
             AuthorizationParameter = request.Headers.Authorization?.Parameter;
+            Assert.Equal("plugin-umbraco", request.Headers.GetValues("X-VediSMM-Client").Single());
             IdempotencyKey = request.Headers.GetValues("Idempotency-Key").Single();
             Body = await request.Content!.ReadAsStringAsync(cancellationToken);
             var responseBody = request.RequestUri?.AbsolutePath.EndsWith("/publish", StringComparison.Ordinal) == true
