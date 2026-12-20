@@ -16,6 +16,21 @@ public sealed class VediSMMGateway
         this.settingsStore = settingsStore;
     }
 
+    public async Task<JsonElement> GetAudienceReportAsync(int days = 30, long? accountId = null,
+        int page = 1, CancellationToken cancellationToken = default)
+    {
+        if (days is not (7 or 30 or 90)) throw new ArgumentOutOfRangeException(nameof(days));
+        if (accountId is < 1 or > 9999999999L) throw new ArgumentOutOfRangeException(nameof(accountId));
+        if (page is < 1 or > 1000000) throw new ArgumentOutOfRangeException(nameof(page));
+        var path = $"analytics/audience-report?days={days}&page={page}";
+        if (accountId.HasValue) path += $"&account_id={accountId}";
+        using var request = new HttpRequestMessage(HttpMethod.Get, path);
+        ApplyHeaders(request, null);
+        using var response = await httpClient.SendAsync(request, cancellationToken);
+        await RequireSuccessAsync(response, cancellationToken);
+        return await response.Content.ReadFromJsonAsync<JsonElement>(cancellationToken: cancellationToken);
+    }
+
     public async Task<(int PostId, int Version, string Status, string? RequestId)> CreateDraftAsync(DraftInput draftInput, string idempotencyKey, CancellationToken cancellationToken)
     {
         using var request = new HttpRequestMessage(HttpMethod.Post, "posts")
@@ -93,12 +108,12 @@ public sealed class VediSMMGateway
 
     private sealed record VediSMMProblem(string? Code);
 
-    private void ApplyHeaders(HttpRequestMessage request, string idempotencyKey)
+    private void ApplyHeaders(HttpRequestMessage request, string? idempotencyKey)
     {
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", settingsStore.ApiToken);
         request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
         request.Headers.Add("X-VediSMM-Client", "plugin-umbraco");
-        request.Headers.Add("Idempotency-Key", idempotencyKey);
+        if (idempotencyKey != null) request.Headers.Add("Idempotency-Key", idempotencyKey);
     }
 
     private static string? RequestId(HttpResponseMessage response)

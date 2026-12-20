@@ -8,6 +8,7 @@
     let trackingDirty = false;
 
     const en = {
+      audience: 'View audience report',
       vkButton: 'VK “Message community” button', vkHelp: 'Choose a VK ID community with messages enabled and add 1–10 photos to the draft in VediSMM.',
       name: 'VediSMM', intro: 'Use a published Umbraco page to create a social post.',
       content: 'Umbraco page ID', tracking: 'Links and UTM tags', shorten: 'Shorten links',
@@ -28,6 +29,7 @@
       failed: 'Request not confirmed. Check VediSMM before retrying.'
     };
     const ru = {
+      audience: 'Открыть отчёт об аудитории',
       vkButton: 'Кнопка ВК «Написать сообществу»', vkHelp: 'В черновике ВедиSMM выберите сообщество, подключённое через VK ID, включите сообщения в ВК и добавьте от 1 до 10 фото.',
       name: 'ВедиSMM', intro: 'Создайте пост для соцсетей из опубликованной страницы Umbraco.',
       content: 'ID страницы Umbraco', tracking: 'Ссылки и UTM-метки', shorten: 'Сокращать ссылки',

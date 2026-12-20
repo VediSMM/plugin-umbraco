@@ -3,6 +3,7 @@
     <umb-box-header title="{{vm.t.name}}"></umb-box-header>
     <umb-box-content>
       <p><img width="24" height="24" alt="" src="/App_Plugins/VediSMM/backoffice/vedi.png"> {{vm.t.intro}}</p>
+      <p><a href="https://vedismm.ru/app/audience" target="_blank" rel="noopener noreferrer">{{vm.t.audience}}</a></p>
       <fieldset ng-disabled="vm.busy">
         <label for="vedismm-content">{{vm.t.content}}</label>
         <input type="number" min="1" step="1" required id="vedismm-content" ng-model="vm.contentId" ng-change="vm.selectContent()">

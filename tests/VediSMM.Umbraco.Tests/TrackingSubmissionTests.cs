@@ -17,6 +17,22 @@ public sealed class TrackingSubmissionTests
     private static readonly JsonSerializerOptions WebJson = new(JsonSerializerDefaults.Web);
 
     [Fact]
+    public async Task AudienceReadsNeverSendAPostBody()
+    {
+        var handler = new RecordingHandler();
+        var settings = new SettingsStore(new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            ["VediSMM:ApiToken"] = "configured-test-token",
+            ["VediSMM:ApiBaseUrl"] = "https://configured.example/api/v1",
+        }).Build());
+        var gateway = new VediSMMGateway(new HttpClient(handler) { BaseAddress = settings.ApiBaseUri }, settings);
+        var report = await gateway.GetAudienceReportAsync(7, 42, 2);
+        Assert.Equal(0, report.GetProperty("data").GetProperty("total").GetInt32());
+        Assert.Equal("/api/v1/analytics/audience-report?days=7&page=2&account_id=42", handler.RequestUri!.PathAndQuery);
+        Assert.Equal("configured-test-token", handler.AuthorizationParameter);
+    }
+
+    [Fact]
     public void UmbracoBackOfficeCanReadDashboardSelection()
     {
         const string json = """{"contentId":42,"action":"draft","selection":{"accountIds":[],"groupIds":[],"mediaIds":[],"shortenLinks":true,"vkMessageButton":true}}""";
@@ -203,6 +219,12 @@ public sealed class TrackingSubmissionTests
             AuthorizationScheme = request.Headers.Authorization?.Scheme;
             AuthorizationParameter = request.Headers.Authorization?.Parameter;
             Assert.Equal("plugin-umbraco", request.Headers.GetValues("X-VediSMM-Client").Single());
+            if (request.Method == HttpMethod.Get)
+            {
+                Assert.Null(request.Content);
+                Assert.False(request.Headers.Contains("Idempotency-Key"));
+                return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("""{"data":{"total":0}}""", Encoding.UTF8, "application/json") };
+            }
             IdempotencyKey = request.Headers.GetValues("Idempotency-Key").Single();
             Body = await request.Content!.ReadAsStringAsync(cancellationToken);
             var responseBody = request.RequestUri?.AbsolutePath.EndsWith("/publish", StringComparison.Ordinal) == true
