@@ -4,7 +4,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 DIST_DIR="$ROOT/dist"
 PROJECT="$ROOT/src/VediSMM.Umbraco/VediSMM.Umbraco.csproj"
-SOURCE_ZIP="$DIST_DIR/VediSMM.Umbraco.1.4.1.source.zip"
+SOURCE_ZIP="$DIST_DIR/VediSMM.Umbraco.1.5.0.source.zip"
 
 required_files=(
   "src/VediSMM.Umbraco/VediSMM.Umbraco.csproj"

@@ -1,10 +1,10 @@
-# VediSMM for Umbraco 1.4.1
+# VediSMM for Umbraco 1.5.0
 
 Create drafts from published Umbraco pages using a title, text and link. A separate action queues publication. Requires Umbraco 13 from 13.16.6, .NET 8 and a VediSMM account. This dashboard uses the Umbraco 13 AngularJS backoffice.
 
 ## Setup
 
-1. Add the directory containing `VediSMM.Umbraco.1.4.1.nupkg` as a local NuGet source. Run `dotnet add package VediSMM.Umbraco --version 1.4.1` in the web project.
+1. Add the directory containing `VediSMM.Umbraco.1.5.0.nupkg` as a local NuGet source. Run `dotnet add package VediSMM.Umbraco --version 1.5.0` in the web project.
 2. Store an [API token](https://vedismm.ru/app/api) with `posts:write` under `VediSMM:ApiToken` in a secret provider. Only enable `posts:publish` if all backoffice users are trusted to publish. Set `VediSMM:InstallId` to a unique site identifier. The default API endpoint is `https://vedismm.ru/api/v1`.
 3. Rebuild and restart. In Content → VediSMM enter a published page ID. Select **Create draft in VediSMM**, then open the draft.
 4. To publish, expand **Publish through VediSMM**, enter one connected account ID, confirm and select **Queue publication**. Saving content never sends it.
@@ -26,3 +26,9 @@ For a custom batch integration, use the [REST API reference](https://vedismm.ru/
 ## VK “Message community” button
 
 Opt in when creating a draft. Choose a VK ID community with messages enabled and add 1–10 photos to the draft in VediSMM. The button opens the chat of the publishing community. The top-level `vk_message_button` flag is off by default and independent of link tracking. Check the VK preview before publishing.
+
+## Audience
+
+Choose “View audience report” in the VediSMM panel and sign in to your [workspace](https://vedismm.ru/app/audience). Review followers or members by network and account, 1/7/30-day changes, history and Excel export. Opening the link requires no token changes.
+
+For server integrations, use `GetAudienceReportAsync` with `days` (7, 30 or 90), optional `accountId` and `page` (starting at 1). `GET /api/v1/analytics/audience-report` requires `analytics:read`. Keep the token on the server and restrict report access to the workspace owner. Request the next page when `has_more` is true. `null` means a measurement is unavailable.
