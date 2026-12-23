@@ -11,6 +11,8 @@ public sealed class SettingsStore
         this.configuration = configuration;
     }
 
+    public string? VkAccountId => configuration["VediSMM:VkAccountId"];
+
     public string ApiToken => configuration["VediSMM:ApiToken"] ?? string.Empty;
 
     public string ApiBaseUrl => configuration["VediSMM:ApiBaseUrl"] ?? "https://vedismm.ru/api/v1";

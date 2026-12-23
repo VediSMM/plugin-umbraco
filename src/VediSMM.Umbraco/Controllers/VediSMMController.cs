@@ -39,6 +39,10 @@ public sealed class VediSMMController : UmbracoAuthorizedApiController
         {
             return NotFound(new { code = "content_missing" });
         }
+        catch (VediSMMApiException error) when (error.ProblemCode == "community_token_restricted")
+        {
+            return StatusCode(403, new { code = error.ProblemCode });
+        }
         catch (VediSMMApiException error)
         {
             return StatusCode(error.ProblemCode == "inactive_account" ? 422 : 502, new { code = error.ProblemCode });
