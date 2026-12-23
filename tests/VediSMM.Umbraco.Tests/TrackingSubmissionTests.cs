@@ -17,6 +17,32 @@ public sealed class TrackingSubmissionTests
     private static readonly JsonSerializerOptions WebJson = new(JsonSerializerDefaults.Web);
 
     [Fact]
+    public async Task CommunityDraftUsesOnlyItsConfiguredConnection()
+    {
+        var handler = new RecordingHandler();
+        var config = new ConfigurationBuilder().AddInMemoryCollection().Build();
+        config["VediSMM:ApiToken"] = "configured-test-token";
+        config["VediSMM:VkAccountId"] = "42";
+        var settings = new SettingsStore(config);
+        var gateway = new VediSMMGateway(new HttpClient(handler) { BaseAddress = settings.ApiBaseUri }, settings);
+        var mapper = new ContentMapper();
+        var service = new SubmissionService(mapper, gateway, settings, request => new SubmissionDraft(
+            mapper.FromSource(1, 7, "source", "Title", "Body", "https://example.com/", request.Selection), 1, 7));
+        var request = new SubmitContentRequest(1, "draft", new SubmitSelection([], [], []));
+        await service.SubmitContentAsync(request, CancellationToken.None);
+        var key = handler.IdempotencyKey;
+        using var body = JsonDocument.Parse(handler.Body!);
+        Assert.Equal("[42]", body.RootElement.GetProperty("account_ids").GetRawText());
+        config["VediSMM:VkAccountId"] = "43";
+        await service.SubmitContentAsync(request, CancellationToken.None);
+        Assert.NotEqual(key, handler.IdempotencyKey);
+        await Assert.ThrowsAsync<VediSMMApiException>(() => service.SubmitContentAsync(
+            request with { Selection = new SubmitSelection([42], [], []) }, CancellationToken.None));
+        config["VediSMM:VkAccountId"] = "42x";
+        await Assert.ThrowsAsync<VediSMMApiException>(() => service.SubmitContentAsync(request, CancellationToken.None));
+    }
+
+    [Fact]
     public async Task AudienceReadsNeverSendAPostBody()
     {
         var handler = new RecordingHandler();

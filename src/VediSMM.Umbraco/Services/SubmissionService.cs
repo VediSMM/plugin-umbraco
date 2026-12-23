@@ -38,6 +38,18 @@ public sealed class SubmissionService
             throw new VediSMMApiException(401, "invalid_token");
         }
         var submission = resolveDraft(request);
+        if (settingsStore.VkAccountId is { Length: > 0 } configured)
+        {
+            var ids = request.Selection.AccountIds;
+            var unassignedDraft = ids.Count == 0 && request.Action == "draft";
+            if (!int.TryParse(configured, out var id) || id <= 0 || id.ToString(System.Globalization.CultureInfo.InvariantCulture) != configured
+                || request.Selection.GroupIds.Count != 0 || submission.Draft.GroupIds.Count != 0
+                || submission.Draft.AccountIds.Any(target => target != id) || (!unassignedDraft && (ids.Count != 1 || ids[0] != id)))
+            {
+                throw new VediSMMApiException(403, "community_token_restricted");
+            }
+            submission = submission with { Draft = submission.Draft with { AccountIds = [id] } };
+        }
         var digest = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(
             System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(submission.Draft)))[..16];
         var draftKey = Idempotency.ForAction(settingsStore.InstallId, submission.ContentId, submission.SourceVersion, "draft") + ":" + digest;
