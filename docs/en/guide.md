@@ -1,10 +1,10 @@
-# VediSMM for Umbraco 1.5.1
+# VediSMM for Umbraco 1.6.0
 
 Create drafts from published Umbraco pages using a title, text and link. A separate action queues publication. Requires Umbraco 13 from 13.16.6, .NET 8 and a VediSMM account. This dashboard uses the Umbraco 13 AngularJS backoffice.
 
 ## Setup
 
-1. Add the directory containing `VediSMM.Umbraco.1.5.1.nupkg` as a local NuGet source. Run `dotnet add package VediSMM.Umbraco --version 1.5.1` in the web project.
+1. Add the directory containing `VediSMM.Umbraco.1.6.0.nupkg` as a local NuGet source. Run `dotnet add package VediSMM.Umbraco --version 1.6.0` in the web project.
 2. Store an [API token](https://vedismm.ru/app/api) with `posts:write` under `VediSMM:ApiToken` in a secret provider. Only enable `posts:publish` if all backoffice users are trusted to publish. Set `VediSMM:InstallId` to a unique site identifier. The default API endpoint is `https://vedismm.ru/api/v1`.
 3. Rebuild and restart. In Content → VediSMM enter a published page ID. Select **Create draft in VediSMM**, then open the draft.
 4. To publish, expand **Publish through VediSMM**, enter one connected account ID, confirm and select **Queue publication**. Saving content never sends it.
@@ -34,6 +34,10 @@ Choose “View audience report” in the VediSMM panel and sign in to your [work
 For server integrations, use `GetAudienceReportAsync` with `days` (7, 30 or 90), optional `accountId` and `page` (starting at 1). `GET /api/v1/analytics/audience-report` requires `analytics:read`. Keep the token on the server and restrict report access to the workspace owner. Request the next page when `has_more` is true. `null` means a measurement is unavailable.
 
 <!-- vedismm:begin -->
+## Agency client sites
+
+Ask the owner to enable ChatGPT and API under agency access. In the agency client list choose Site token. Use it as the server-side Bearer token for this site only. Isolate configuration per client. Check destinations and start with a draft. Reset stored destination, project and post IDs when switching clients. Stop queued retries after revocation and obtain a new token after renewed consent. Never send credentials to chat or browser code.
+
 ## Drafts for one VK community
 
 Create a community-scoped VediSMM token in [API settings](https://vedismm.ru/app/api). Set `VediSMM:VkAccountId` on the CMS server to the VediSMM connection ID shown there, for example `42`. Restart the CMS process. Keep the VK community key in VediSMM. Use only the VediSMM token in this plugin.
